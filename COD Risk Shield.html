@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>COD Risk Shield</title>
+<meta name="claude:search" content="Seller dashboard that scores Cash-on-Delivery orders as low, medium or high return risk, explains the reasons, checks addresses, and simulates Urdu WhatsApp confirmation replies. Includes CSV upload and return-rate analytics. Resembles an e-commerce order fraud or RTO risk tool for Pakistani sellers.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=Noto+Nastaliq+Urdu&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#E9EEEB;--card:#FBFCFB;--ink:#14211D;--mut:#5B6B65;--line:#CBD5D0;--acc:#0B6B4F;--accT:#fff;--low:#1F8A4C;--med:#C98A00;--high:#C8372D;--lowB:#DDF1E3;--medB:#FBEFCB;--highB:#F8DAD7;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101A17;--card:#18262F;--ink:#E6EEEA;--mut:#93A59D;--line:#2B3C38;--acc:#3CC196;--accT:#06241A;--low:#4CC27C;--med:#E5B23A;--high:#F0716A;--lowB:#183A28;--medB:#3B3014;--highB:#451F1C;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101A17;--card:#18262F;--ink:#E6EEEA;--mut:#93A59D;--line:#2B3C38;--acc:#3CC196;--accT:#06241A;--low:#4CC27C;--med:#E5B23A;--high:#F0716A;--lowB:#183A28;--medB:#3B3014;--highB:#451F1C;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Bricolage Grotesque",system-ui,Arial,sans-serif}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding:14px 20px;border-bottom:2px solid var(--ink)}
+h1{font-size:22px;font-weight:800;margin:0;letter-spacing:-.3px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:none;border:0;border-bottom:3px solid transparent;color:var(--mut);font:inherit;font-weight:600;padding:6px 10px;cursor:pointer}
+nav button.on{color:var(--ink);border-color:var(--acc)}
+main{max-width:1180px;margin:0 auto;padding:18px 20px 40px}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:4px 12px;font:inherit;cursor:pointer}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:10px 6px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:6px}
+.row:hover,.row.sel{background:var(--bg)}
+.row b{display:block}.row small{color:var(--mut)}
+.badge{display:inline-block;border-radius:4px;padding:2px 8px;font-weight:600;font-size:13px}
+.low{background:var(--lowB);color:var(--low)}.medium{background:var(--medB);color:var(--med)}.high{background:var(--highB);color:var(--high)}
+.pct{font-weight:800;font-size:15px}
+.st{color:var(--mut);font-size:13px;text-align:right}
+h2{font-size:17px;margin:0 0 8px}h3{font-size:14px;margin:16px 0 6px}
+.bar{display:grid;grid-template-columns:1fr 120px 48px;gap:8px;align-items:center;font-size:13px;margin:4px 0}
+.track{height:10px;background:var(--bg);position:relative;border-radius:2px}
+.track i{position:absolute;top:0;bottom:0}
+.track:after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--mut)}
+.act{border-left:5px solid;padding:10px 12px;margin:10px 0;border-radius:4px;font-weight:600}
+.act.low{border-color:var(--low)}.act.medium{border-color:var(--med)}.act.high{border-color:var(--high)}
+.wa{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;direction:rtl;font-family:"Noto Nastaliq Urdu",serif;line-height:2.1;font-size:14px}
+input,select,textarea,button.b{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 10px}
+input,select,textarea{width:100%}
+button.b{cursor:pointer;font-weight:600}
+button.p{background:var(--acc);color:var(--accT);border-color:var(--acc)}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.f label{display:block;font-size:13px;color:var(--mut)}
+.f .w{grid-column:1/-1}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.stat b{font-size:28px;font-weight:800;display:block;line-height:1.1}.stat span{color:var(--mut);font-size:13px}
+.note{color:var(--mut);font-size:13px}
+.ok{color:var(--low)}.no{color:var(--high)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+</style>
+</head>
+<body>
+<header>
+<h1>COD Risk Shield</h1>
+<nav id="nav"></nav>
+<button class="b" id="theme" style="margin-left:auto" aria-label="Toggle theme">Theme</button>
+</header>
+<main id="app"></main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const CITY={Karachi:.22,Lahore:.17,Islamabad:.12,Rawalpindi:.15,Faisalabad:.19,Multan:.21,Peshawar:.24,Quetta:.27,Sahiwal:.18,Other:.2};
+const CAT={Fashion:.5,Shoes:.4,Electronics:.2,Beauty:.1,Accessories:.2,Home:-.1,Grocery:-.5};
+const S={orders:[],sel:null,tab:'orders',filter:'all',cost:450,base:25,flash:''};
+const store={get(){try{return JSON.parse(localStorage.getItem('crs1'))}catch(e){return null}},set(){try{localStorage.setItem('crs1',JSON.stringify({o:S.orders,c:S.cost,b:S.base}))}catch(e){}}};
+
+/* ---------- Address checker (rule-based stand-in for the LLM checker) ---------- */
+const AREA=/(sector|block|phase|town|colony|society|mohalla|mohallah|nagar|gulberg|scheme|محلہ|کالونی|سیکٹر|بلاک|ٹاؤن|سوسائٹی)/i;
+const STREET=/(house|ghar|makan|h#|h-|#\d|\bno\.?\s*\d|street|\bst\b|gali|road|lane|flat|مکان|گھر|گلی|سڑک|روڈ)/i;
+const LAND=/(near|opp|opposite|qareeb|saamne|samne|bagal|chowk|masjid|mosque|school|hospital|market|petrol|نزد|قریب|سامنے|چوک|مسجد|مارکیٹ)/i;
+function checkAddr(a){const r={area:AREA.test(a),street:STREET.test(a)||/\d/.test(a),landmark:LAND.test(a)};r.score=+r.area+ +r.street+ +r.landmark;r.urdu=/[\u0600-\u06FF]/.test(a);r.short=a.trim().length<15;if(r.short&&r.score>1)r.score=1;return r}
+
+/* ---------- Risk scoring (additive log-odds, so every factor is explainable like SHAP) ---------- */
+function history(o){const p=S.orders.filter(x=>x.phone===o.phone&&x.id<o.id);return{ret:p.filter(x=>x.status==='returned').length,del:p.filter(x=>x.status==='delivered').length}}
+function score(o){
+ const c=[],add=(l,v)=>{if(Math.abs(v)>=.05)c.push({l,v})};
+ const BASE=-2.0,ad=checkAddr(o.address),h=history(o);
+ add('Order value Rs. '+Number(o.value).toLocaleString(),o.value>8000?1:o.value>4000?.5:o.value<1000?-.3:0);
+ add('Category: '+o.category,CAT[o.category]||0);
+ add('Address quality '+ad.score+'/3'+(ad.score<3?' (missing '+['area','street/house','landmark'].filter((k,i)=>![ad.area,ad.street,ad.landmark][i]).join(', ')+')':''),(3-ad.score)*.7-.5);
+ if(h.ret||h.del)add('Phone history: '+h.ret+' return(s), '+h.del+' delivered',Math.max(-1.4,Math.min(3,h.ret*1.3-h.del*.7)));else add('New customer (no history)',.2);
+ add('City return rate '+o.city+' '+Math.round((CITY[o.city]||.2)*100)+'%',((CITY[o.city]||.2)-.18)*8);
+ add('Order time '+String(o.hour).padStart(2,'0')+':00',o.hour<6?.5:o.hour>=23?.3:0);
+ const z=BASE+c.reduce((s,x)=>s+x.v,0),p=1/(1+Math.exp(-z));
+ c.sort((a,b)=>Math.abs(b.v)-Math.abs(a.v));
+ return{p,level:p<.25?'low':p<.5?'medium':'high',c,ad}}
+const ACTION={low:'Safe to ship',medium:'Confirm on WhatsApp first',high:'Ask for advance token payment (Rs. 300) or review manually'};
+
+/* ---------- WhatsApp reply interpreter (keyword stand-in for the LLM bot) ---------- */
+function interpret(t){const s=t.toLowerCase();
+ if(/(cancel|nahi|nahin|mat bhej|nai chahiye|نہیں|کینسل|منسوخ)/.test(s))return'cancelled';
+ if(/(kal|parso|baad|later|tomorrow|agle|کل|پرسوں|بعد)/.test(s))return'rescheduled';
+ if(/(haan|han\b|ji\b|bhej do|theek|thik|ok\b|confirm|yes|send|ہاں|جی|بھیج|ٹھیک)/.test(s))return'confirmed';
+ return'unclear'}
+function waMsg(o,r){const nm=esc(o.name);
+ if(r.level==='high')return`سلام ${nm}! آپ کا آرڈر #${o.id} (Rs. ${o.value}) تیار ہے۔ ڈیلیوری سے پہلے Rs. 300 ایڈوانس ٹوکن بھیج کر آرڈر کنفرم کریں۔ جواب میں "ہاں" یا "کینسل" لکھیں۔`;
+ return`سلام ${nm}! آپ کا آرڈر #${o.id} (Rs. ${o.value}) بھیجنے کے لیے تیار ہے۔ کیا آپ تصدیق کرتے ہیں؟ جواب میں "ہاں" یا "کینسل" لکھیں۔`}
+
+/* ---------- Demo data ---------- */
+function seed(){let x=7;const R=()=>(x=(x*16807)%2147483647)/2147483647,pick=a=>a[Math.floor(R()*a.length)];
+ const names=['Ayesha Khan','Bilal Ahmed','Hira Malik','Usman Ali','Sana Iqbal','Hamza Sheikh','Fatima Noor','Zain Raza','Maryam Butt','Ali Hassan','Nida Rauf','Kashif Mehmood'];
+ const phones=names.map((_,i)=>'03'+(10+i*3)+String(1000000+i*77123).slice(0,7));
+ const addrs=['House 24, Block C, Gulberg, near Jamia Masjid','Ghar 5 Street 9 Sector G-10 opposite Al-Fatah market','H# 112 Phase 2 Colony qareeb school','Lahore','near chowk','Flat 3 Society Town no 8','Gali 4 Mohalla Islamnagar saamne petrol pump','mera ghar','Block B Satellite Town house 77 near hospital'];
+ const cats=Object.keys(CAT),cities=Object.keys(CITY);
+ const bad=[3,7,10];
+ for(let i=1;i<=30;i++){const pi=Math.floor(R()*12),b=bad.includes(pi);
+  const o={id:i,name:names[pi],phone:phones[pi],city:pick(cities),address:b?pick(addrs.slice(3,8)):pick(addrs),value:Math.round((300+R()*R()*11000)/50)*50,category:pick(cats),hour:Math.floor(R()*24),status:'pending'};
+  S.orders.push(o);
+  if(i<=24){const r=score(o);o.status=r.level==='high'&&R()<.6?'cancelled':R()<r.p*(b?1.4:1)?'returned':'delivered'}}}
+function load(){const d=store.get();if(d&&d.o&&d.o.length){S.orders=d.o;S.cost=d.c||450;S.base=d.b||25}else seed();S.sel=S.orders[S.orders.length-1].id}
+
+/* ---------- Views ---------- */
+const TABS=[['orders','Orders'],['add','Add orders'],['stats','Analytics'],['about','About']];
+function nav(){$('#nav').innerHTML=TABS.map(t=>`<button data-t="${t[0]}" class="${S.tab===t[0]?'on':''}">${t[1]}</button>`).join('')}
+function rowHTML(o){const r=score(o);return`<div class="row ${S.sel===o.id?'sel':''}" data-id="${o.id}" tabindex="0"><span class="pct ${r.level}" style="background:none">${Math.round(r.p*100)}%</span><div><b>${esc(o.name)}</b><small>#${o.id} · ${esc(o.city)} · Rs. ${o.value.toLocaleString()} · ${esc(o.category)}</small></div><div><span class="badge ${r.level}">${r.level}</span><div class="st">${o.status}</div></div></div>`}
+function ordersView(){
+ const list=S.orders.slice().reverse().filter(o=>{const l=score(o).level;return S.filter==='all'||(S.filter==='pending'?o.status==='pending':l===S.filter)});
+ const o=S.orders.find(x=>x.id===S.sel);
+ return`<div class="grid"><section class="card"><div class="chips">${['all','pending','low','medium','high'].map(f=>`<button class="chip ${S.filter===f?'on':''}" data-f="${f}">${f}</button>`).join('')}</div>${list.map(rowHTML).join('')||'<p class="note">No orders match this filter. Add orders from the Add orders tab.</p>'}</section><section class="card" id="detail">${o?detail(o):'<p class="note">Select an order to see why it was scored.</p>'}</section></div>`}
+function detail(o){const r=score(o),mx=Math.max(1,...r.c.map(x=>Math.abs(x.v)));
+ const bars=r.c.map(x=>{const w=Math.abs(x.v)/mx*50;return`<div class="bar"><span>${esc(x.l)}</span><div class="track"><i style="${x.v>0?'left:50%':'right:50%'};width:${w}%;background:var(${x.v>0?'--high':'--low'})"></i></div><b class="${x.v>0?'no':'ok'}">${x.v>0?'+':''}${x.v.toFixed(1)}</b></div>`}).join('');
+ const ad=r.ad,chk=(b,t)=>`<span class="${b?'ok':'no'}">${b?'✓':'✗'} ${t}</span>`;
+ return`<h2>#${o.id} ${esc(o.name)} <span class="badge ${r.level}">${r.level} · ${Math.round(r.p*100)}%</span></h2>
+<div class="note">${esc(o.phone.slice(0,4))}•••${esc(o.phone.slice(-3))} · ${esc(o.city)} · Rs. ${o.value.toLocaleString()} · status: <b>${o.status}</b></div>
+<div class="act ${r.level}">${ACTION[r.level]}</div>
+<h3>Why this score (red raises risk, green lowers it)</h3>${bars}
+<h3>Address check</h3><div class="note">${esc(o.address)}</div><div>${chk(ad.area,'Area')} &nbsp; ${chk(ad.street,'Street/house')} &nbsp; ${chk(ad.landmark,'Landmark')} ${ad.urdu?'&nbsp; (Urdu script)':''}</div>
+${r.level!=='low'&&o.status==='pending'?`<h3>WhatsApp confirmation (Urdu)</h3><div class="wa">${waMsg(o,r)}</div><div style="margin-top:8px"><label class="note" for="rep">Customer reply, for example: haan bhej do / kal chahiye / cancel karo</label><div style="display:flex;gap:6px"><input id="rep" placeholder="Type a reply"><button class="b p" id="sendrep">Send reply</button></div><div class="note" id="repout">${S.flash}</div></div>`:''}
+<h3>Update status</h3><div class="btns">${['confirmed','shipped','delivered','returned','cancelled'].map(s=>`<button class="b ${o.status===s?'p':''}" data-s="${s}">${s}</button>`).join('')}</div>`}
+function addView(){return`<div class="grid"><section class="card"><h2>Add one order</h2><div class="f">
+<div><label for="n">Customer name</label><input id="n"></div><div><label for="ph">Phone</label><input id="ph" placeholder="0300 1234567"></div>
+<div><label for="ci">City</label><select id="ci">${Object.keys(CITY).map(c=>`<option>${c}</option>`).join('')}</select></div><div><label for="ca">Category</label><select id="ca">${Object.keys(CAT).map(c=>`<option>${c}</option>`).join('')}</select></div>
+<div><label for="v">Order value (Rs.)</label><input id="v" type="number" min="0" value="2500"></div><div><label for="h">Order hour (0-23)</label><input id="h" type="number" min="0" max="23" value="${new Date().getHours()}"></div>
+<div class="w"><label for="ad">Delivery address (Urdu or Roman Urdu)</label><textarea id="ad" rows="2"></textarea></div></div>
+<div class="btns"><button class="b p" id="addone">Score and add order</button></div><div class="note" id="addmsg"></div></section>
+<section class="card"><h2>Upload CSV</h2><p class="note">For Facebook and Instagram sellers. Columns: name, phone, city, address, value, category, hour. First row must be the header. Shopify and WooCommerce orders arrive through webhooks in the full version.</p><input type="file" id="csv" accept=".csv,text/csv"><div class="note" id="csvmsg"></div>
+<h3>Test the address checker</h3><input id="tadr" placeholder="Type any address"><div id="tout" class="note"></div></section></div>`}
+function statsView(){
+ const done=S.orders.filter(o=>['delivered','returned'].includes(o.status)),ret=done.filter(o=>o.status==='returned').length,rate=done.length?ret/done.length*100:0;
+ const hiDone=done.filter(o=>score(o).level==='high'),hiRet=hiDone.filter(o=>o.status==='returned').length;
+ const flagged=done.filter(o=>score(o).level!=='low'),allRet=done.filter(o=>o.status==='returned');
+ const canc=S.orders.filter(o=>o.status==='cancelled'&&score(o).level==='high');
+ const saved=Math.round(canc.reduce((s,o)=>s+score(o).p,0)*S.cost);
+ const prec=hiDone.length?hiRet/hiDone.length:0,rec=allRet.length?allRet.filter(o=>score(o).level!=='low').length/allRet.length:0;
+ const lv=l=>S.orders.filter(o=>score(o).level===l).length,tot=S.orders.length||1;
+ return`<div class="stats"><div class="card stat"><b>${S.base}%</b><span>Return rate before (your baseline)</span></div><div class="card stat"><b>${rate.toFixed(1)}%</b><span>Return rate now, ${done.length} completed orders</span></div><div class="card stat"><b>Rs. ${saved.toLocaleString()}</b><span>Estimated saved on ${canc.length} high-risk orders stopped</span></div><div class="card stat"><b>${Math.round(prec*100)}% / ${Math.round(rec*100)}%</b><span>High-risk precision / recall on completed orders</span></div></div>
+<div class="grid"><section class="card"><h2>Orders by risk</h2>${['low','medium','high'].map(l=>`<div class="bar" style="grid-template-columns:70px 1fr 40px"><span class="badge ${l}">${l}</span><div class="track" style="background:var(--bg)"><i style="left:0;width:${lv(l)/tot*100}%;background:var(--${l})"></i></div><b>${lv(l)}</b></div>`).join('')}
+<p class="note">Targets from the proposal: precision 0.70 or more, recall 0.65 or more, return rate down from about 25% to 15%.</p></section>
+<section class="card"><h2>Settings</h2><div class="f"><div><label for="bs">Baseline return rate (%)</label><input id="bs" type="number" value="${S.base}"></div><div><label for="cs">Cost of one return (Rs.)</label><input id="cs" type="number" value="${S.cost}"></div></div><div class="btns"><button class="b" id="reset">Reset demo data</button></div><p class="note">Saved estimate = sum of return probability of cancelled high-risk orders × cost per return.</p></section></div>`}
+function aboutView(){return`<section class="card" style="max-width:760px"><h2>COD Risk Shield</h2><p>Cash-on-Delivery orders in Pakistan are returned far more often than prepaid ones. This tool scores each new order, explains the reasons, and tells the seller what to do: ship, confirm on WhatsApp, or ask for an advance token.</p>
+<h3>What works in this build</h3><p>Risk scoring with per-factor explanations, address checker, Urdu WhatsApp message and reply interpreter, order status tracking, CSV upload, analytics, and saved data in your browser.</p>
+<h3>What is simulated</h3><p>Scores come from a transparent rule-based model that adds up factor contributions the same way SHAP does for a trained model. The address checker and reply interpreter use keyword rules. The full system swaps these for XGBoost with SHAP, an Urdu LLM, FastAPI, PostgreSQL, Redis, the WhatsApp Business API, and Shopify and WooCommerce webhooks, as listed in the proposal. Demo orders are synthetic.</p></section>`}
+function render(){nav();const a=$('#app');a.innerHTML=S.tab==='orders'?ordersView():S.tab==='add'?addView():S.tab==='stats'?statsView():aboutView();store.set()}
+
+/* ---------- Events ---------- */
+function setStatus(id,s){const o=S.orders.find(x=>x.id===id);if(o)o.status=s}
+document.addEventListener('click',e=>{const t=e.target;
+ if(t.dataset.t){S.tab=t.dataset.t;S.flash='';return render()}
+ if(t.dataset.f){S.filter=t.dataset.f;return render()}
+ const row=t.closest('.row');if(row){S.sel=+row.dataset.id;S.flash='';return render()}
+ if(t.dataset.s){setStatus(S.sel,t.dataset.s);return render()}
+ if(t.id==='sendrep'){const v=$('#rep').value.trim();if(!v)return;const r=interpret(v);
+  if(r==='unclear'){S.flash='Bot could not understand this reply. It would ask the customer again.';return render()}
+  setStatus(S.sel,r);S.flash='Bot understood: '+r+'. Order status updated.';return render()}
+ if(t.id==='addone'){const n=$('#n').value.trim(),ad=$('#ad').value.trim();if(!n||!ad){$('#addmsg').textContent='Enter the customer name and delivery address.';return}
+  const id=Math.max(0,...S.orders.map(o=>o.id))+1;S.orders.push({id,name:n,phone:($('#ph').value||'0300000000').replace(/\s|-/g,''),city:$('#ci').value,address:ad,value:+$('#v').value||0,category:$('#ca').value,hour:Math.min(23,Math.max(0,+$('#h').value||0)),status:'pending'});S.sel=id;S.tab='orders';S.filter='all';S.flash='';return render()}
+ if(t.id==='reset'){try{localStorage.removeItem('crs1')}catch(x){}S.orders=[];S.cost=450;S.base=25;seed();S.sel=S.orders.length;return render()}
+ if(t.id==='theme'){const r=document.documentElement,d=r.dataset.theme==='dark'||(!r.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches);r.dataset.theme=d?'light':'dark'}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'){const row=e.target.closest&&e.target.closest('.row');if(row){S.sel=+row.dataset.id;render()}if(e.target.id==='rep')$('#sendrep').click()}});
+document.addEventListener('input',e=>{
+ if(e.target.id==='bs'){S.base=+e.target.value||0;store.set()}
+ if(e.target.id==='cs'){S.cost=+e.target.value||0;store.set()}
+ if(e.target.id==='tadr'){const a=checkAddr(e.target.value);$('#tout').innerHTML=e.target.value?`Score ${a.score}/3: area ${a.area?'✓':'✗'}, street/house ${a.street?'✓':'✗'}, landmark ${a.landmark?'✓':'✗'}${a.score<3?'. Ask the customer to add the missing details.':''}`:''}});
+document.addEventListener('change',e=>{
+ if(e.target.id==='bs'||e.target.id==='cs')render();
+ if(e.target.id==='csv'&&e.target.files[0]){const rd=new FileReader();rd.onload=()=>{
+  const L=String(rd.result).split(/\r?\n/).filter(Boolean),H=L.shift().split(',').map(h=>h.trim().toLowerCase());let n=0;
+  L.forEach(l=>{const c=l.split(','),g=k=>(c[H.indexOf(k)]||'').trim();if(!g('name')||!g('address'))return;
+   const id=Math.max(0,...S.orders.map(o=>o.id))+1,city=Object.keys(CITY).find(k=>k.toLowerCase()===g('city').toLowerCase())||'Other',cat=Object.keys(CAT).find(k=>k.toLowerCase()===g('category').toLowerCase())||'Fashion';
+   S.orders.push({id,name:g('name'),phone:g('phone').replace(/\s|-/g,''),city,address:g('address'),value:+g('value')||0,category:cat,hour:+g('hour')||12,status:'pending'});n++});
+  $('#csvmsg').textContent=n?n+' orders added and scored.':'No valid rows found. Check the header names.';if(n){S.sel=S.orders[S.orders.length-1].id;store.set()}};rd.readAsText(e.target.files[0])}});
+load();render();
+</script>
+</body>
+</html>
